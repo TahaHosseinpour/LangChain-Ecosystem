@@ -27,4 +27,6 @@ def build_model() -> ChatOpenAI:
         api_key=os.getenv("OPENAI_API_KEY"),
         base_url=os.getenv("OPENAI_BASE_URL") or None,  # optional custom base URL
         temperature=0,
+        timeout=60,        # fail fast instead of hanging forever
+        max_retries=1,     # don't silently retry for a long time
     )

@@ -27,10 +27,21 @@ def main():
             continue
 
         messages.append({"role": "user", "content": user_input})
-        result = agent.invoke({"messages": messages})
+
+        print("⏳ thinking...", flush=True)
+        final_state = None
+        seen = set()
+        # Stream full state at each step so progress (tool calls) is visible
+        for state in agent.stream({"messages": messages}, stream_mode="values"):
+            final_state = state
+            last = state["messages"][-1]
+            for call in getattr(last, "tool_calls", None) or []:
+                if call["id"] not in seen:
+                    seen.add(call["id"])
+                    print(f"  🔧 {call['name']}({call.get('args', {})})", flush=True)
 
         # Keep the full conversation so the agent has memory across turns
-        messages = result["messages"]
+        messages = final_state["messages"]
         print("\nAgent>", messages[-1].content)
 
 
